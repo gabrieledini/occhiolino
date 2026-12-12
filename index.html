@@ -1,0 +1,551 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#1d1247">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Occhiolino Magico</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<style>
+:root{--y:#ffd23f;--p:#ff6fae;--m:#4ce0b3;--b:#6aa8ff;--bg:#1d1247;--card:#2c1d6b;--t:#fff}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;min-height:100%;background:var(--bg);color:var(--t);font-family:'Baloo 2',system-ui,sans-serif}
+body{background:
+ radial-gradient(2px 2px at 12% 18%,#fff8,transparent),radial-gradient(2px 2px at 78% 9%,#fff9,transparent),
+ radial-gradient(1.5px 1.5px at 40% 30%,#fff7,transparent),radial-gradient(2px 2px at 88% 52%,#fff6,transparent),
+ radial-gradient(1.5px 1.5px at 22% 70%,#fff6,transparent),radial-gradient(2px 2px at 63% 84%,#fff7,transparent),
+ linear-gradient(180deg,#140b38,#2a1b6b 60%,#3a2284);background-attachment:fixed;
+ padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+.screen{display:none;max-width:520px;margin:0 auto;padding:14px}
+.screen.on{display:block}
+h1{font-size:2.3rem;line-height:1;margin:.4em 0 .1em;text-align:center;color:var(--y);text-shadow:0 3px 0 #b8860b44}
+h2{margin:.3em 0;font-size:1.4rem}
+.sub{text-align:center;opacity:.85;margin:0 0 1em}
+.card{background:var(--card);border-radius:22px;padding:14px;margin:10px 0;box-shadow:0 6px 0 #0003}
+input{width:100%;font:inherit;font-size:1.2rem;padding:10px 14px;border-radius:14px;border:3px solid #fff3;background:#fff1;color:#fff;outline:none}
+input:focus{border-color:var(--y)}
+.btn{display:block;width:100%;font:inherit;font-weight:800;font-size:1.2rem;padding:12px;margin:8px 0;border:0;border-radius:18px;cursor:pointer;color:#241552;background:var(--y);box-shadow:0 5px 0 #0004;transition:transform .08s}
+.btn:active{transform:translateY(3px);box-shadow:0 2px 0 #0004}
+.btn.p{background:var(--p)}.btn.m{background:var(--m)}.btn.b{background:var(--b)}.btn.g{background:#ffffff22;color:#fff}
+.btn:disabled{opacity:.45}
+.row{display:flex;gap:8px}.row>*{flex:1}
+.avas{display:grid;grid-template-columns:repeat(8,1fr);gap:6px;margin-top:8px}
+.avas button{font-size:1.7rem;aspect-ratio:1;border-radius:12px;border:3px solid transparent;background:#fff1;cursor:pointer;padding:0}
+.avas button.sel{border-color:var(--y);background:#ffd23f33}
+.code{font-size:2.6rem;letter-spacing:.25em;text-align:center;font-weight:800;color:var(--m)}
+.plist{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.chip{background:#fff1;border-radius:14px;padding:4px 10px;font-size:1.05rem}
+.help li{margin:.25em 0}
+/* gioco */
+.top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px}
+.badge{background:#fff1;border-radius:14px;padding:4px 10px;font-weight:700;white-space:nowrap}
+.table{position:relative;width:min(94vw,440px);aspect-ratio:1;margin:6px auto;border-radius:50%;
+ background:radial-gradient(circle,#4a35a8 0%,#2c1d6b 65%,#22165a 100%);box-shadow:inset 0 0 0 6px #ffffff14,0 10px 30px #0006}
+.center{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);text-align:center;width:46%;pointer-events:none}
+.center .moon{font-size:2.6rem}
+.center .info{font-size:.95rem;opacity:.9;line-height:1.2}
+.seat{position:absolute;width:19%;transform:translate(-50%,-50%);text-align:center;cursor:pointer;user-select:none}
+.face{position:relative;font-size:clamp(1.6rem,7vw,2.4rem);aspect-ratio:1;border-radius:50%;display:grid;place-items:center;
+ background:#ffffff1c;border:3px solid #ffffff22;transition:filter .4s,transform .2s}
+.seat .nm{font-size:.82rem;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}
+.seat.me .face{border-color:var(--y);box-shadow:0 0 0 3px #ffd23f44}
+.seat.asleep .face{filter:grayscale(1) brightness(.6)}
+.seat.gone{opacity:.35}
+.seat .tag{position:absolute;right:-6px;top:-6px;font-size:1rem;background:#241552;border-radius:50%;width:1.5em;height:1.5em;display:grid;place-items:center}
+.seat .zz{position:absolute;left:60%;top:-30%;font-size:1rem;animation:zz 2s infinite}
+@keyframes zz{0%{opacity:0;transform:translate(0,6px)}50%{opacity:1}100%{opacity:0;transform:translate(10px,-14px)}}
+.seat.hit .face{animation:hit .5s}
+@keyframes hit{50%{transform:scale(1.25) rotate(-8deg)}}
+.fx{position:absolute;left:0;top:0;font-size:2rem;pointer-events:none;z-index:5;filter:drop-shadow(0 3px 3px #0008)}
+.chat{height:130px;overflow-y:auto;background:#0002;border-radius:16px;padding:8px 10px;font-size:1rem}
+.chat div{margin:2px 0}.chat .sys{color:var(--m);font-weight:700}
+.presets{display:flex;gap:6px;overflow-x:auto;padding:8px 0 4px}
+.presets button{flex:0 0 auto;font:inherit;font-weight:700;border:0;border-radius:14px;padding:6px 12px;background:#ffffff22;color:#fff;cursor:pointer}
+.presets button:disabled{opacity:.4}
+.sheet{position:fixed;left:0;right:0;bottom:0;background:#2c1d6b;border-radius:24px 24px 0 0;padding:14px 16px calc(16px + env(safe-area-inset-bottom));
+ transform:translateY(105%);transition:transform .25s;z-index:20;max-width:520px;margin:0 auto;box-shadow:0 -10px 30px #0008}
+.sheet.on{transform:none}
+.sheet .gl{display:flex;gap:6px}.sheet .gl button{flex:1;font-size:1.8rem;border:0;border-radius:14px;background:#ffffff1c;padding:6px;cursor:pointer}
+.sheet .gl button:disabled{opacity:.35}
+.veil{position:fixed;inset:0;background:#0007;z-index:15;display:none}.veil.on{display:block}
+.overlay{position:fixed;inset:0;z-index:30;display:none;place-items:center;background:#0b0624e6;padding:20px}
+.overlay.on{display:grid}
+.rolecard{background:linear-gradient(160deg,#ffd23f,#ff9f43);color:#241552;border-radius:28px;padding:24px;text-align:center;max-width:360px;animation:flip .6s}
+.rolecard .ico{font-size:5rem;line-height:1}
+.rolecard h2{font-size:1.8rem}
+@keyframes flip{from{transform:rotateY(90deg) scale(.7)}to{transform:none}}
+.banner{background:#ff6fae33;border:2px solid var(--p);border-radius:14px;padding:6px 10px;text-align:center;font-weight:700;margin:6px 0;display:none}
+.banner.on{display:block}
+.toast{position:fixed;left:50%;top:14px;transform:translateX(-50%);background:#fff;color:#241552;font-weight:700;padding:8px 16px;border-radius:14px;z-index:40;opacity:0;transition:opacity .25s;max-width:90vw;text-align:center}
+.toast.on{opacity:1}
+.res{display:flex;align-items:center;gap:8px;padding:4px 0;font-size:1.1rem}
+.win{font-size:2rem;text-align:center;font-weight:800}
+</style>
+</head>
+<body>
+
+<!-- HOME -->
+<section class="screen on" id="sHome">
+  <h1>😉 Occhiolino Magico</h1>
+  <p class="sub">Il Mago del Sonno addormenta tutti con un occhiolino… il Detective riuscirà a scoprirlo?</p>
+  <div class="card">
+    <h2>Chi sei?</h2>
+    <input id="iName" maxlength="12" placeholder="Il tuo nome" autocomplete="off">
+    <div class="avas" id="avas"></div>
+  </div>
+  <div class="card">
+    <button class="btn" id="bCreate">🏠 Crea una stanza</button>
+    <div class="row"><input id="iCode" maxlength="5" placeholder="CODICE" style="text-transform:uppercase;text-align:center;letter-spacing:.2em"><button class="btn m" id="bJoin" style="margin:0">🚪 Entra</button></div>
+    <button class="btn b" id="bSolo">🤖 Gioca con i robot</button>
+    <p id="noNet" style="display:none;opacity:.8;font-size:.9rem;text-align:center">Le stanze online non sono disponibili qui: puoi giocare con i robot.</p>
+  </div>
+  <div class="card help">
+    <h2>Come si gioca</h2>
+    <ul>
+      <li>🧙 <b>Mago del Sonno</b>: tocca un amico e fagli l'occhiolino. Dopo qualche secondo si addormenta 💤</li>
+      <li>🔍 <b>Detective</b>: tutti sanno chi è. Guarda chi manda sguardi a chi… hai <b>2 accuse</b> per scoprire il Mago!</li>
+      <li>🐑 <b>Dormiglioni</b>: manda sguardi buffi a tutti per confondere il Mago e aiuta il Detective.</li>
+      <li>👀 Tutti vedono gli sguardi, ma solo chi riceve l'occhiolino vede 😉. Shh, chi sta per dormire non può più parlare!</li>
+      <li>⏱️ 4 minuti: se dorme almeno metà dei dormiglioni vince il Mago.</li>
+    </ul>
+  </div>
+</section>
+
+<!-- LOBBY -->
+<section class="screen" id="sLobby">
+  <h1>🌙 Stanza</h1>
+  <div class="card" id="codeCard">
+    <p class="sub" style="margin:0">Codice della stanza</p>
+    <div class="code" id="lCode">-----</div>
+    <button class="btn g" id="bShare">📤 Invia il link agli amici</button>
+  </div>
+  <div class="card">
+    <h2>Giocatori <span id="lCount"></span></h2>
+    <div class="plist" id="lPlayers"></div>
+  </div>
+  <div class="card" id="hostBox">
+    <div class="row"><button class="btn b" id="bAddBot">➕ 🤖</button><button class="btn g" id="bDelBot">➖ 🤖</button></div>
+    <button class="btn p" id="bStart">▶️ Inizia la partita</button>
+  </div>
+  <p class="sub" id="waitHost">In attesa che chi ha creato la stanza inizi la partita…</p>
+  <button class="btn g" id="bLeave1">Esci</button>
+</section>
+
+<!-- GIOCO -->
+<section class="screen" id="sGame">
+  <div class="top">
+    <span class="badge" id="gRole">🐑</span>
+    <span class="badge" id="gTime">4:00</span>
+    <span class="badge" id="gStrikes">🔍 2</span>
+  </div>
+  <div class="banner" id="gBanner"></div>
+  <div class="table" id="table">
+    <div class="center"><div class="moon">🌙</div><div class="info" id="gInfo"></div></div>
+  </div>
+  <div class="chat" id="chat"></div>
+  <div class="presets" id="presets"></div>
+</section>
+
+<!-- FINE -->
+<section class="screen" id="sEnd">
+  <div class="card" style="text-align:center">
+    <div class="win" id="eWin"></div>
+    <p id="eWhy" style="margin:.3em 0 0"></p>
+  </div>
+  <div class="card" id="eList"></div>
+  <button class="btn p" id="bAgain">🔁 Rigioca</button>
+  <p class="sub" id="eWait">Aspetta che chi ha creato la stanza riavvii…</p>
+  <button class="btn g" id="bLeave2">Esci</button>
+</section>
+
+<div class="veil" id="veil"></div>
+<div class="sheet" id="sheet"></div>
+<div class="overlay" id="ov"></div>
+<div class="toast" id="toast"></div>
+
+<script>
+'use strict';
+const $=s=>document.querySelector(s);
+const AVAS=['🐶','🐱','🦊','🐼','🐸','🐵','🦁','🐯','🐰','🐨','🐷','🐙','🦄','🐧','🐢','🦖'];
+const GLANCES=['👀','😄','😜','🤔','😲'];
+const PRESETS=['Ciao! 👋','Chi è stato? 🤔','Non sono io! 🙅','Ho visto qualcosa! 👀','Attenzione! ⚠️','Ah ah! 😂','Che sonno… 🥱','Forza detective! 🔍'];
+const BOTN=['Bip','Bop','Zuzu','Pixel','Nino','Lilla','Tobia','Gigi','Rocco','Mimì'];
+const ROLES={
+  mago:{ico:'🧙',name:'Mago del Sonno',txt:'Tocca un amico e fagli l\'occhiolino 😉 per addormentarlo. Manda anche sguardi normali per non farti scoprire dal Detective!'},
+  det:{ico:'🔍',name:'Detective',txt:'Osserva chi manda sguardi a chi prima che qualcuno si addormenti. Hai 2 accuse per trovare il Mago!'},
+  dorm:{ico:'🐑',name:'Dormiglione',txt:'Resta sveglio! Manda sguardi buffi a tutti e aiuta il Detective a scoprire il Mago.'}
+};
+const PREFIX='occhiolino-magico-v1-';
+const GAME_MS=240000, WINK_CD=10000, GLANCE_CD=2500, CHAT_CD=1200, MAX_P=12;
+
+/* ---------- stato locale ---------- */
+let me={name:localStorage.getItem('om_name')||'',ava:localStorage.getItem('om_ava')||AVAS[0]};
+let myId=null,isHost=false,peer=null,hostConn=null,online=false;
+let view={phase:'lobby',players:[],strikes:2,endLocal:0,code:''};
+let myRole=null,drowsy=false,lastG=0,lastW=0,lastC=0,clockT=null,accArm=null;
+let H=null; // stato dell'host
+
+const clean=s=>String(s||'').replace(/[<>&"'`]/g,'').trim().slice(0,12)||'Anonimo';
+const rnd=a=>a[Math.floor(Math.random()*a.length)];
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const P=id=>view.players.find(p=>p.id===id);
+function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on',s.id===id));closeSheet()}
+let tT;function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(tT);tT=setTimeout(()=>e.classList.remove('on'),2600)}
+function vib(ms){try{navigator.vibrate&&navigator.vibrate(ms)}catch(e){}}
+
+/* ---------- HOME ---------- */
+$('#iName').value=me.name;
+AVAS.forEach(a=>{const b=document.createElement('button');b.textContent=a;b.onclick=()=>{me.ava=a;drawAvas()};$('#avas').appendChild(b)});
+function drawAvas(){[...$('#avas').children].forEach(b=>b.classList.toggle('sel',b.textContent===me.ava))}
+drawAvas();
+const qs=new URLSearchParams(location.search).get('r');if(qs)$('#iCode').value=qs.toUpperCase().slice(0,5);
+if(typeof Peer==='undefined'){$('#bCreate').disabled=true;$('#bJoin').disabled=true;$('#noNet').style.display='block'}
+function readMe(){me.name=clean($('#iName').value);if(!$('#iName').value.trim()){toast('Scrivi il tuo nome ✏️');return false}
+  localStorage.setItem('om_name',me.name);localStorage.setItem('om_ava',me.ava);return true}
+$('#bCreate').onclick=()=>readMe()&&createRoom(true);
+$('#bSolo').onclick=()=>readMe()&&createRoom(false);
+$('#bJoin').onclick=()=>{if(!readMe())return;const c=$('#iCode').value.trim().toUpperCase();if(!/^[A-Z]{5}$/.test(c))return toast('Il codice ha 5 lettere');joinRoom(c)};
+
+/* ---------- TRASPORTO ---------- */
+function sendHost(m){if(isHost)hostHandle(myId,m);else if(hostConn&&hostConn.open)hostConn.send(m)}
+function sendTo(id,m){if(id===myId)return onMsg(m);const p=H.players.get(id);if(p&&p.conn&&p.conn.open)p.conn.send(m)}
+function broadcast(m){H.players.forEach(p=>sendTo(p.id,m))}
+function genCode(){const L='ABCDEFGHJKLMNPQRSTUVWXYZ';let s='';for(let i=0;i<5;i++)s+=L[Math.floor(Math.random()*L.length)];return s}
+
+function createRoom(isOnline){
+  isHost=true;online=isOnline;myId='H';
+  H={players:new Map(),phase:'lobby',strikes:2,endAt:0,log:[],sleeps:[],code:isOnline?genCode():'ROBOT',tick:null,startAt:0};
+  H.players.set('H',{id:'H',name:me.name,ava:me.ava});
+  if(!isOnline){for(let i=0;i<5;i++)addBot();enterLobby();return}
+  const open=()=>{
+    peer=new Peer(PREFIX+H.code);
+    peer.on('open',()=>enterLobby());
+    peer.on('connection',c=>{c.on('data',d=>hostOnData(c,d));c.on('close',()=>hostDrop(c.peer));c.on('error',()=>hostDrop(c.peer))});
+    peer.on('error',e=>{if(e.type==='unavailable-id'){peer.destroy();H.code=genCode();open()}else if(e.type!=='peer-unavailable')toast('Problema di connessione 😕')});
+  };
+  toast('Creo la stanza…');open();
+}
+function enterLobby(){view.code=H.code;pushState();}
+
+function joinRoom(code){
+  isHost=false;online=true;toast('Mi collego…');
+  peer=new Peer();
+  peer.on('open',id=>{
+    myId=id;hostConn=peer.connect(PREFIX+code,{reliable:true});
+    hostConn.on('open',()=>hostConn.send({t:'hello',name:me.name,ava:me.ava}));
+    hostConn.on('data',onMsg);
+    hostConn.on('close',()=>{if(peer){toast('La stanza è stata chiusa');leave()}});
+  });
+  peer.on('error',e=>{if(e.type==='peer-unavailable'){toast('Stanza non trovata 🔎');leave()}else toast('Problema di connessione 😕')});
+}
+function leave(){
+  const p=peer;peer=null;try{p&&p.destroy()}catch(e){}
+  if(H){clearInterval(H.tick)}H=null;isHost=false;hostConn=null;myRole=null;clearInterval(clockT);
+  $('#chat').innerHTML='';$('#ov').classList.remove('on');history.replaceState(null,'',location.pathname);show('sHome');
+}
+$('#bLeave1').onclick=leave;$('#bLeave2').onclick=leave;
+
+/* ---------- HOST: logica ---------- */
+function addBot(){
+  if(H.players.size>=MAX_P)return toast('Stanza piena');
+  const used=new Set([...H.players.values()].map(p=>p.name));
+  const name=BOTN.find(n=>!used.has(n))||('Robo'+H.players.size);
+  const ava=rnd(AVAS.filter(a=>![...H.players.values()].some(p=>p.ava===a)))||rnd(AVAS);
+  const id='bot'+Math.random().toString(36).slice(2,7);
+  H.players.set(id,{id,name,ava,bot:true});
+}
+$('#bAddBot').onclick=()=>{if(H&&H.phase==='lobby'){addBot();pushState()}};
+$('#bDelBot').onclick=()=>{if(!H||H.phase!=='lobby')return;const b=[...H.players.values()].filter(p=>p.bot).pop();if(b){H.players.delete(b.id);pushState()}};
+$('#bStart').onclick=()=>startGame();
+$('#bAgain').onclick=()=>{if(!H)return;H.phase='lobby';H.players.forEach((p,id)=>{if(p.gone)H.players.delete(id);p.role=null;p.asleep=p.drowsy=false});pushState()};
+
+function hostOnData(c,d){
+  if(!d||typeof d!=='object')return;
+  if(d.t==='hello'){
+    if(H.phase!=='lobby'){c.send({t:'full',msg:'La partita è già iniziata, riprova tra poco'});return setTimeout(()=>c.close(),500)}
+    if(H.players.size>=MAX_P){c.send({t:'full',msg:'La stanza è piena'});return setTimeout(()=>c.close(),500)}
+    H.players.set(c.peer,{id:c.peer,name:clean(d.name),ava:AVAS.includes(d.ava)?d.ava:AVAS[0],conn:c});
+    c.send({t:'welcome',id:c.peer,code:H.code});
+    pushState();broadcast({t:'sys',txt:'👋 '+clean(d.name)+' è entrato'});return;
+  }
+  hostHandle(c.peer,d);
+}
+function hostDrop(id){
+  if(!H)return;const p=H.players.get(id);if(!p||p.gone)return;
+  if(H.phase==='lobby'){H.players.delete(id);pushState();return}
+  p.gone=true;p.asleep=true;broadcast({t:'sys',txt:'🚪 '+p.name+' è uscito'});
+  if(H.phase==='play'){
+    if(p.role==='mago')return endGame('svegli','Il Mago è scappato via!');
+    if(p.role==='det')return endGame('pari','Il Detective è uscito…');
+    checkWin();
+  }
+  pushState();
+}
+function pushState(){
+  if(!H)return;const now=Date.now();
+  const m={t:'state',phase:H.phase,strikes:H.strikes,left:Math.max(0,H.endAt-now),code:H.code,online,
+    players:[...H.players.values()].map(p=>({id:p.id,name:p.name,ava:p.ava,bot:!!p.bot,asleep:!!p.asleep,gone:!!p.gone,det:H.phase!=='lobby'&&p.role==='det'}))};
+  broadcast(m);
+}
+function startGame(){
+  if(H.players.size<4)return toast('Servono almeno 4 giocatori: aggiungi qualche 🤖');
+  const arr=shuffle([...H.players.values()]);
+  arr.forEach((p,i)=>{p.role=i===0?'mago':i===1?'det':'dorm';p.asleep=p.drowsy=false;p.lg=p.lw=p.lc=0});
+  H.phase='play';H.strikes=2;H.log=[];H.sleeps=[];H.startAt=Date.now();H.endAt=H.startAt+GAME_MS+5000;
+  pushState();
+  H.players.forEach(p=>sendTo(p.id,{t:'role',role:p.role}));
+  broadcast({t:'sys',txt:'🌙 La partita è iniziata! Il Mago è tra voi…'});
+  clearInterval(H.tick);H.tick=setInterval(hostTick,900);
+}
+const alive=p=>!p.asleep&&!p.gone;
+function hostHandle(id,m){
+  if(!H||H.phase!=='play'||!m)return;
+  const p=H.players.get(id);if(!p||!alive(p))return;
+  const now=Date.now(),q=H.players.get(m.to);
+  if(m.t==='glance'){
+    if(p.drowsy||!q||q.id===id||q.gone||!GLANCES.includes(m.emo)||now-(p.lg||0)<GLANCE_CD)return;
+    p.lg=now;H.log.push({from:id,to:q.id,t:now});broadcast({t:'fx',from:id,to:q.id,emo:m.emo});
+  }else if(m.t==='wink'){
+    if(p.role!=='mago'||p.drowsy||!q||!alive(q)||q.drowsy||q.role!=='dorm'||now-(p.lw||0)<WINK_CD)return;
+    p.lw=now;p.lg=now;q.drowsy=true;H.log.push({from:id,to:q.id,t:now});
+    H.players.forEach(r=>sendTo(r.id,{t:'fx',from:id,to:q.id,emo:r.id===q.id?'😉':'👀'}));
+    sendTo(q.id,{t:'drowsy'});
+    setTimeout(()=>fallAsleep(q.id),3000+Math.random()*3000);
+  }else if(m.t==='chat'){
+    if(p.drowsy||now-(p.lc||0)<CHAT_CD)return;
+    const k=m.k|0;if(k<-1||k>=PRESETS.length)return;
+    if(k===-1&&(!q||q.id===id))return;
+    p.lc=now;broadcast({t:'chat',from:id,k,about:k===-1?q.id:null});
+  }else if(m.t==='accuse'){
+    if(p.role!=='det'||!q||!alive(q)||q.id===id)return;
+    broadcast({t:'sys',txt:'🔍 '+p.name+' accusa '+q.name+'!'});
+    if(q.role==='mago')return endGame('svegli',p.name+' ha scoperto il Mago del Sonno!');
+    H.strikes--;broadcast({t:'sys',txt:'❌ '+q.name+' non è il Mago! '+(H.strikes>0?'Resta 1 accusa.':'')});
+    if(H.strikes<=0)return endGame('mago','Il Detective ha finito le accuse!');
+    pushState();
+  }
+}
+function fallAsleep(id){
+  if(!H||H.phase!=='play')return;const q=H.players.get(id);if(!q||q.gone)return;
+  q.asleep=true;q.drowsy=false;H.sleeps.push({victim:id,t:Date.now()});
+  broadcast({t:'sys',txt:'💤 '+q.name+' si è addormentato!'});pushState();checkWin();
+}
+function checkWin(){
+  const dorms=[...H.players.values()].filter(p=>p.role==='dorm');
+  if(dorms.length&&dorms.every(p=>!alive(p)))endGame('mago','Tutti i dormiglioni dormono!');
+}
+function endGame(w,why){
+  if(H.phase!=='play')return;H.phase='end';clearInterval(H.tick);
+  const roles={};H.players.forEach(p=>roles[p.id]=p.role);
+  pushState();broadcast({t:'end',winner:w,why,roles});
+}
+function hostTick(){
+  if(!H||H.phase!=='play')return;const now=Date.now();
+  if(now>=H.endAt){
+    const d=[...H.players.values()].filter(p=>p.role==='dorm'),s=d.filter(p=>p.asleep).length;
+    return endGame(s*2>=d.length?'mago':'svegli','Tempo scaduto! Dormono '+s+' dormiglioni su '+d.length+'.');
+  }
+  if(now-H.startAt<6000)return;
+  const all=[...H.players.values()],awake=all.filter(alive);
+  const lastSleep=H.sleeps.length?H.sleeps[H.sleeps.length-1].t:0;
+  for(const b of all){
+    if(!b.bot||!alive(b)||b.drowsy)continue;
+    if(b.role==='mago'&&now-(b.lw||0)>=WINK_CD&&Math.random()<.12){
+      const tg=awake.filter(p=>p.role==='dorm'&&!p.drowsy);
+      if(tg.length){hostHandle(b.id,{t:'wink',to:rnd(tg).id});continue}
+    }
+    if(b.role==='det'&&H.sleeps.length){
+      const sus=suspects(),top=sus[0];
+      const urgent=H.endAt-now<70000;
+      if(top&&(top.s>=2||(urgent&&top.s>=1))&&Math.random()<.07){hostHandle(b.id,{t:'accuse',to:top.id});continue}
+    }
+    if(now-lastSleep<9000&&Math.random()<.04){
+      const top=suspects()[0];
+      if(top&&top.id!==b.id&&Math.random()<.5)hostHandle(b.id,{t:'chat',k:-1,to:top.id});
+      else hostHandle(b.id,{t:'chat',k:rnd([1,2,3,6])});
+      continue;
+    }
+    if(Math.random()<.09){
+      const o=all.filter(p=>p.id!==b.id&&!p.gone);
+      hostHandle(b.id,{t:'glance',to:rnd(o).id,emo:rnd(GLANCES)});
+    }
+  }
+}
+// sospetti: chi ha guardato la vittima 2–7 s prima che si addormentasse
+function suspects(){
+  const sc={};
+  for(const s of H.sleeps)for(const g of H.log)
+    if(g.to===s.victim&&g.t>=s.t-7000&&g.t<=s.t-2500)sc[g.from]=(sc[g.from]||0)+1;
+  return Object.entries(sc).map(([id,s])=>({id,s})).filter(x=>{const p=H.players.get(x.id);return p&&alive(p)&&p.role!=='det'}).sort((a,b)=>b.s-a.s);
+}
+
+/* ---------- CLIENT: messaggi ---------- */
+function onMsg(m){
+  if(!m||typeof m!=='object')return;
+  switch(m.t){
+    case 'welcome':myId=m.id;view.code=m.code;break;
+    case 'state':{
+      const prev=view.phase;
+      view={phase:m.phase,players:Array.isArray(m.players)?m.players:[],strikes:m.strikes,endLocal:Date.now()+(+m.left||0),code:m.code,online:m.online};
+      if(m.phase==='lobby'){drowsy=false;myRole=null;renderLobby();if(prev!=='lobby'||!$('#sLobby').classList.contains('on'))show('sLobby')}
+      else if(m.phase==='play'){if(prev!=='play'){$('#chat').innerHTML='';show('sGame');startClock()}renderGame()}
+      else if(m.phase==='end')renderGame();
+      break}
+    case 'role':myRole=ROLES[m.role]?m.role:'dorm';drowsy=false;lastG=lastW=lastC=0;showRole();renderGame();break;
+    case 'fx':fly(m.from,m.to,String(m.emo||'👀'));break;
+    case 'drowsy':drowsy=true;vib([80,60,80]);renderGame();break;
+    case 'chat':addChat(m);break;
+    case 'sys':addLine(String(m.txt||''),true);break;
+    case 'end':showEnd(m);break;
+    case 'full':toast(String(m.msg||'Non puoi entrare'));leave();break;
+  }
+}
+
+/* ---------- LOBBY ---------- */
+function renderLobby(){
+  $('#lCode').textContent=view.code;
+  $('#codeCard').style.display=view.online?'block':'none';
+  $('#lCount').textContent='('+view.players.length+')';
+  const box=$('#lPlayers');box.innerHTML='';
+  view.players.forEach(p=>{const c=document.createElement('span');c.className='chip';c.textContent=p.ava+' '+p.name+(p.bot?' 🤖':'')+(p.id===myId?' (tu)':'');box.appendChild(c)});
+  $('#hostBox').style.display=isHost?'block':'none';$('#waitHost').style.display=isHost?'none':'block';
+  $('#bStart').disabled=view.players.length<4;
+}
+$('#bShare').onclick=async()=>{
+  const url=location.origin+location.pathname+'?r='+view.code;
+  const text='Giochiamo a Occhiolino Magico! 😉 Codice: '+view.code;
+  try{if(navigator.share)await navigator.share({title:'Occhiolino Magico',text,url});else{await navigator.clipboard.writeText(url);toast('Link copiato!')}}catch(e){}
+};
+
+/* ---------- GIOCO ---------- */
+function startClock(){clearInterval(clockT);clockT=setInterval(()=>{
+  const s=Math.max(0,Math.ceil((view.endLocal-Date.now())/1000));
+  $('#gTime').textContent='⏱️ '+Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
+},500)}
+function meP(){return P(myId)}
+function renderGame(){
+  const r=ROLES[myRole]||ROLES.dorm;
+  $('#gRole').textContent=r.ico+' '+r.name;
+  $('#gStrikes').textContent='🔍 accuse: '+view.strikes;
+  const mp=meP(),ban=$('#gBanner');
+  if(mp&&mp.asleep){ban.textContent='💤 Stai dormendo… guarda come va a finire!';ban.classList.add('on')}
+  else if(drowsy){ban.textContent='🥱 Ti hanno fatto l\'occhiolino! Stai per addormentarti… shh, non puoi parlare!';ban.classList.add('on')}
+  else ban.classList.remove('on');
+  const t=$('#table');t.querySelectorAll('.seat').forEach(s=>s.remove());
+  const pl=view.players,n=pl.length,mi=Math.max(0,pl.findIndex(p=>p.id===myId));
+  const rad=n>8?41:39;
+  pl.forEach((p,i)=>{
+    const a=Math.PI/2+((i-mi)/n)*Math.PI*2;
+    const s=document.createElement('div');s.className='seat'+(p.id===myId?' me':'')+(p.asleep?' asleep':'')+(p.gone?' gone':'');
+    s.dataset.id=p.id;s.style.left=(50+rad*Math.cos(a))+'%';s.style.top=(50+rad*Math.sin(a))+'%';
+    const f=document.createElement('div');f.className='face';f.textContent=p.ava;
+    if(p.det){const g=document.createElement('span');g.className='tag';g.textContent='🔍';f.appendChild(g)}
+    if(p.asleep&&!p.gone){const z=document.createElement('span');z.className='zz';z.textContent='💤';f.appendChild(z)}
+    const nm=document.createElement('div');nm.className='nm';nm.textContent=p.name+(p.id===myId?' (tu)':'');
+    s.append(f,nm);s.onclick=()=>openSheet(p.id);t.appendChild(s);
+  });
+  const dorm=pl.filter(p=>!p.det),asleep=dorm.filter(p=>p.asleep).length;
+  $('#gInfo').textContent='Addormentati: '+asleep;
+  drawPresets();
+}
+function canAct(){const mp=meP();return view.phase==='play'&&mp&&!mp.asleep&&!drowsy}
+function drawPresets(){
+  const box=$('#presets');box.innerHTML='';
+  PRESETS.forEach((txt,k)=>{const b=document.createElement('button');b.textContent=txt;b.disabled=!canAct();
+    b.onclick=()=>{if(Date.now()-lastC<CHAT_CD)return;lastC=Date.now();sendHost({t:'chat',k})};box.appendChild(b)});
+}
+
+/* azioni su un giocatore */
+function openSheet(id){
+  if(!canAct())return;
+  const p=P(id);if(!p||p.gone)return;
+  const sh=$('#sheet');sh.innerHTML='';
+  const h=document.createElement('h2');h.textContent=p.ava+' '+p.name+(id===myId?' (tu)':'');sh.appendChild(h);
+  if(id===myId){const x=document.createElement('p');x.textContent='Tocca un altro giocatore per mandargli uno sguardo!';sh.appendChild(x);return openVeil()}
+  const now=Date.now();
+  const lab=document.createElement('p');lab.style.margin='4px 0';lab.textContent='Manda uno sguardo:';sh.appendChild(lab);
+  const gl=document.createElement('div');gl.className='gl';
+  GLANCES.forEach(e=>{const b=document.createElement('button');b.textContent=e;b.disabled=now-lastG<GLANCE_CD;
+    b.onclick=()=>{lastG=Date.now();sendHost({t:'glance',to:id,emo:e});closeSheet()};gl.appendChild(b)});
+  sh.appendChild(gl);
+  if(myRole==='mago'){
+    const b=document.createElement('button');b.className='btn p';
+    const wait=Math.ceil((WINK_CD-(now-lastW))/1000);
+    if(p.det){b.textContent='🚫 Il Detective non si addormenta';b.disabled=true}
+    else if(p.asleep){b.textContent='💤 Dorme già';b.disabled=true}
+    else if(wait>0){b.textContent='😉 Occhiolino tra '+wait+' s';b.disabled=true}
+    else b.textContent='😉 Fai l\'occhiolino!';
+    b.onclick=()=>{lastW=lastG=Date.now();sendHost({t:'wink',to:id});vib(40);closeSheet()};sh.appendChild(b);
+  }
+  if(myRole==='det'&&!p.asleep){
+    const b=document.createElement('button');b.className='btn p';b.textContent='🔍 Accusa: è il Mago!';
+    b.onclick=()=>{if(accArm!==id){accArm=id;b.textContent='Sei sicuro? Tocca ancora ✔️';return}
+      accArm=null;sendHost({t:'accuse',to:id});closeSheet()};
+    sh.appendChild(b);
+  }
+  if(!p.asleep){
+    const b=document.createElement('button');b.className='btn g';b.textContent='🤨 Sospetto di '+p.name;
+    b.onclick=()=>{if(Date.now()-lastC<CHAT_CD)return;lastC=Date.now();sendHost({t:'chat',k:-1,to:id});closeSheet()};sh.appendChild(b);
+  }
+  openVeil();
+}
+function openVeil(){accArm=accArm||null;$('#sheet').classList.add('on');$('#veil').classList.add('on')}
+function closeSheet(){accArm=null;$('#sheet').classList.remove('on');$('#veil').classList.remove('on')}
+$('#veil').onclick=closeSheet;
+
+/* animazione sguardo */
+function fly(from,to,emo){
+  if(view.phase!=='play')return;
+  const t=$('#table'),a=t.querySelector('.seat[data-id="'+CSS.escape(from)+'"]'),b=t.querySelector('.seat[data-id="'+CSS.escape(to)+'"]');
+  if(!a||!b)return;
+  const tr=t.getBoundingClientRect(),ra=a.getBoundingClientRect(),rb=b.getBoundingClientRect();
+  const x1=ra.left+ra.width/2-tr.left-16,y1=ra.top+ra.width/2-tr.top-20,x2=rb.left+rb.width/2-tr.left-16,y2=rb.top+rb.width/2-tr.top-20;
+  const mx=(x1+x2)/2+(tr.width/2-(x1+x2)/2)*.35,my=(y1+y2)/2+(tr.height/2-(y1+y2)/2)*.35;
+  const e=document.createElement('span');e.className='fx';e.textContent=emo;t.appendChild(e);
+  const an=e.animate([{transform:`translate(${x1}px,${y1}px) scale(.5)`,opacity:.2},{transform:`translate(${mx}px,${my}px) scale(1.5)`,opacity:1},{transform:`translate(${x2}px,${y2}px) scale(1)`,opacity:1}],{duration:1100,easing:'ease-in-out'});
+  an.onfinish=()=>{e.remove();b.classList.remove('hit');void b.offsetWidth;b.classList.add('hit');if(to===myId)vib(30)};
+}
+
+/* chat */
+function addLine(txt,sys){
+  const c=$('#chat'),d=document.createElement('div');if(sys)d.className='sys';d.textContent=txt;c.appendChild(d);
+  while(c.children.length>60)c.firstChild.remove();c.scrollTop=c.scrollHeight;
+}
+function addChat(m){
+  const p=P(m.from);if(!p)return;
+  let txt;if(m.k===-1){const q=P(m.about);if(!q)return;txt='Sospetto di '+q.ava+' '+q.name+' 🤨'}else txt=PRESETS[m.k|0]||'';
+  addLine(p.ava+' '+p.name+': '+txt,false);
+}
+
+/* carta ruolo */
+function showRole(){
+  const r=ROLES[myRole]||ROLES.dorm,ov=$('#ov');ov.innerHTML='';
+  const c=document.createElement('div');c.className='rolecard';
+  const i=document.createElement('div');i.className='ico';i.textContent=r.ico;
+  const h=document.createElement('h2');h.textContent='Sei il '+r.name+'!';
+  const p=document.createElement('p');p.textContent=r.txt;
+  const s=document.createElement('p');s.style.fontWeight='800';s.textContent=myRole==='det'?'Tutti sanno che sei tu il Detective.':'🤫 Non dirlo a nessuno!';
+  const b=document.createElement('button');b.className='btn b';b.textContent='Ho capito! 👍';b.onclick=()=>ov.classList.remove('on');
+  c.append(i,h,p,s,b);ov.appendChild(c);ov.classList.add('on');vib(60);
+}
+
+/* fine partita */
+function showEnd(m){
+  clearInterval(clockT);closeSheet();$('#ov').classList.remove('on');
+  const roles=m.roles||{};let mineWin;
+  if(m.winner==='mago'){$('#eWin').textContent='🧙 Vince il Mago del Sonno!';mineWin=myRole==='mago'}
+  else if(m.winner==='svegli'){$('#eWin').textContent='🔍 Vincono Detective e Dormiglioni!';mineWin=myRole!=='mago'}
+  else{$('#eWin').textContent='🤝 Partita annullata';mineWin=null}
+  $('#eWhy').textContent=String(m.why||'')+(mineWin===true?' 🎉 Hai vinto!':mineWin===false?' Peccato, sarà per la prossima!':'');
+  const L=$('#eList');L.innerHTML='';
+  view.players.forEach(p=>{const r=ROLES[roles[p.id]]||ROLES.dorm;const d=document.createElement('div');d.className='res';
+    d.textContent=p.ava+' '+p.name+(p.id===myId?' (tu)':'')+' — '+r.ico+' '+r.name+(p.asleep&&!p.gone?' 💤':'');L.appendChild(d)});
+  $('#bAgain').style.display=isHost?'block':'none';$('#eWait').style.display=isHost?'none':'block';
+  show('sEnd');
+}
+</script>
+</body>
+</html>
